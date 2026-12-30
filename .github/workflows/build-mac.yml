@@ -1,0 +1,42 @@
+name: Build macOS App & Publish Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: mac
+        run: npm install
+
+      - name: Build macOS DMG and ZIP (Apple Silicon)
+        working-directory: mac
+        run: npx electron-builder --mac dmg zip --arm64 --publish never
+
+      - name: Upload macOS build to GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 mac/dist/*.dmg mac/dist/*.zip --clobber
+          else
+            gh release create v1.0.0 mac/dist/*.dmg mac/dist/*.zip \
+              --title "Xenolab v1.0.0 (macOS Apple Silicon)" \
+              --notes "Standalone macOS Electron build of Xenolab with native Alesis VI49 Web MIDI / SysEx support. Drag Xenolab.app to /Applications and run \`xattr -cr /Applications/Xenolab.app\` on first launch if prompted by Gatekeeper."
+          fi

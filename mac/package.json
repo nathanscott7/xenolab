@@ -1,0 +1,43 @@
+{
+  "name": "xenolab-mac",
+  "productName": "Xenolab",
+  "version": "1.0.0",
+  "description": "Xenolab — Microtonal, Quantum & Relativistic Scale + Timbre Workbench",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:mac-arm64": "electron-builder --mac zip --arm64",
+    "build:mac-x64": "electron-builder --mac zip --x64",
+    "build:mac-dmg": "electron-builder --mac dmg"
+  },
+  "build": {
+    "appId": "com.xenolab.synth",
+    "productName": "Xenolab",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "identity": null
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  }
+}
